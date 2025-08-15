@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BEYOND • TALENTS — Carrés + Carousel ULTRA fluide</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#111213; --muted:#bdbdbd; --stroke:rgba(255,255,255,.12);
+    --white:rgba(255,255,255,.94); --neon:#B7FF2A;
+    --cardW:180px; --cardH:160px; --gap:16px;
+    --viewport: 960px;  /* 720≈3 / 960≈4 / 1140≈5 cartes visibles */
+  }
+  *{box-sizing:border-box}
+  body{ margin:0; color:var(--white); font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); }
+
+  /* Aurores légères */
+  body::before, body::after{ content:""; position:fixed; inset:-15% -20% -15% -20%; z-index:-1; pointer-events:none }
+  body::before{
+    background:
+      radial-gradient(60% 42% at 18% 8%, rgba(183,255,42,.10), transparent 60%),
+      radial-gradient(55% 38% at 82% 18%, rgba(255,255,255,.08), transparent 60%),
+      conic-gradient(from 180deg at 50% 60%, rgba(183,255,42,.07), rgba(255,255,255,.05), transparent 60%);
+    filter: blur(42px) saturate(110%); opacity:.9;
+  }
+  body::after{
+    background-image:url('data:image/svg+xml;utf8,\
+      <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140">\
+        <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>\
+        <rect width="140" height="140" filter="url(%23n)" opacity=".028"/>\
+      </svg>');
+    mix-blend-mode:overlay; opacity:.35;
+  }
+
+  .wrap{max-width:1280px; margin:0 auto; padding:28px 18px 40px}
+  .hdr{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px}
+  .brand{font-weight:800; letter-spacing:.06em; font-size:32px}
+
+  /* Haut : 2 carrés égaux (texte / photo) */
+  .hero{ display:grid; grid-template-columns: 1fr 1fr; gap:24px; align-items:stretch; margin-bottom:22px }
+  .info{
+    border:1px solid var(--stroke); background:var(--panel);
+    border-radius:16px; box-shadow:0 12px 40px rgba(0,0,0,.45);
+    aspect-ratio:1/1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+    padding:20px; overflow:hidden;
+  }
+  .name{
+    margin:0 0 10px; font-size:36px; line-height:1.08; font-weight:800; color:#fff;
+    text-shadow:0 0 8px rgba(255,255,255,.55), 0 0 22px rgba(255,255,255,.32)
+  }
+  .bio{ margin:0 0 16px; color:var(--muted); line-height:1.65; font-weight:300; font-size:15px; max-width:48ch }
+  .btns{ display:flex; gap:10px; flex-wrap:wrap }
+  .btn{
+    appearance:none; cursor:pointer; font-weight:700; font-size:13px; border-radius:10px; padding:8px 12px;
+    color:var(--white); background:transparent; border:1px solid rgba(183,255,42,.35);
+    transition:border-color .2s, transform .2s, box-shadow .2s;
+  }
+  .btn:hover{ border-color:var(--neon); transform:translateY(-1px); box-shadow:0 0 18px rgba(183,255,42,.18) inset }
+  .btn a{ color:inherit; text-decoration:none }
+
+  .photoBox{
+    aspect-ratio:1/1; border-radius:16px; overflow:hidden; position:relative;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .photoBox img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block }
+  .photoBox img[aria-broken="1"]{ background:linear-gradient(135deg,#1a1a1a,#101010) }
+
+  /* Titre + nav (néons) */
+  .heading{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:4px }
+  .big{
+    font-size:36px; font-weight:900; letter-spacing:.02em; color:#fff;
+    text-shadow:0 0 8px rgba(255,255,255,.55), 0 0 22px rgba(255,255,255,.38), 0 0 44px rgba(255,255,255,.28)
+  }
+  .big .n{ color:var(--neon); text-shadow:0 0 8px rgba(183,255,42,.65), 0 0 22px rgba(183,255,42,.40), 0 0 48px rgba(183,255,42,.30) }
+  .nav{display:flex; gap:8px}
+  .navbtn{
+    width:42px; height:42px; border-radius:10px; display:grid; place-items:center; cursor:pointer;
+    border:1px solid var(--stroke); background:rgba(255,255,255,.08); color:#fff; font-weight:900; font-size:18px;
+    user-select:none; transition:transform .15s, background .2s, border-color .2s
+  }
+  .navbtn:hover{ transform:translateY(-1px); background:rgba(255,255,255,.15); border-color:rgba(255,255,255,.2) }
+
+  /* Carrousel */
+  .rail-wrap{ position:relative; display:flex; justify-content:center; margin-top:6px; overflow:hidden }
+  .rail{
+    width:min(var(--viewport), 100%); display:flex; gap:var(--gap);
+    overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth;
+    padding:8px 12px 14px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    align-items:stretch; margin:0 auto;
+  }
+  .rail::-webkit-scrollbar{ display:none }
+  .rail.nosnap{ scroll-snap-type:none; }
+
+  .card{
+    scroll-snap-align:center; flex:0 0 var(--cardW); height:var(--cardH); border-radius:14px; position:relative; overflow:hidden; cursor:pointer;
+    border:1px solid rgba(255,255,255,.16); background:#1a1a1a;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, opacity .22s ease;
+    box-shadow: 0 10px 30px rgba(255,255,255,.05), 0 0 0 1px rgba(255,255,255,.06) inset;
+  }
+  .card:hover{
+    transform: translateY(-3px) scale(1.07);
+    border-color:var(--neon);
+    box-shadow:0 18px 50px rgba(183,255,42,.18), 0 0 0 1px rgba(255,255,255,.18) inset;
+  }
+  .card.active{
+    border-color:var(--neon);
+    box-shadow:0 0 0 1px rgba(255,255,255,.18) inset, 0 0 24px rgba(183,255,42,.70), 0 0 90px rgba(183,255,42,.22);
+  }
+  .card.active::before{
+    content:""; position:absolute; inset:-30%;
+    background:radial-gradient(45% 45% at 50% 50%, rgba(183,255,42,.38), transparent 60%);
+    filter:blur(32px); opacity:.85; pointer-events:none;
+  }
+  .card.dim{ opacity:.65; transform:scale(.94) }
+  .card img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block }
+  .card img[aria-broken="1"]{ background:linear-gradient(135deg,#222,#131313) }
+  .card .scrim{ position:absolute; inset:0; background:linear-gradient(180deg, transparent, rgba(0,0,0,.86)) }
+  .card .meta{ position:absolute; left:10px; right:10px; bottom:8px }
+  .card .meta .n{ font-size:13px; font-weight:800; color:#fff; text-shadow:0 0 8px rgba(255,255,255,.55), 0 0 18px rgba(255,255,255,.28) }
+  .card .meta .r{ font-size:11px; opacity:.9 }
+
+  .foot{font-size:12px; opacity:.75; text-align:center; margin-top:8px}
+
+  @media (max-width:1024px){ .hero{grid-template-columns: 1fr; gap:16px} }
+  @media (max-width:720px){ :root{ --viewport: 92vw } .name{font-size:28px} .big{font-size:28px} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hdr">
+      <div class="brand">BEYOND • TALENTS</div>
+    </header>
+
+    <!-- Haut : deux carrés égaux -->
+    <div class="hero">
+      <section class="info">
+        <h1 id="name" class="name">Nom</h1>
+        <p id="bio" class="bio">Courte présentation.</p>
+        <div class="btns">
+          <button id="btnFollowers" class="btn">👥 0 abonnés</button>
+          <button id="btnProfile" class="btn"><a id="profileLink" href="#" target="_blank" rel="noopener noreferrer">🔗 Profil</a></button>
+        </div>
+      </section>
+      <aside class="photoBox">
+        <img id="heroImg" alt="Photo" src="">
+      </aside>
+    </div>
+
+    <!-- Titre + nav -->
+    <div class="heading">
+      <div class="big"><span class="n">30+</span> Influenceurs</div>
+      <div class="nav">
+        <div id="prevBtn" class="navbtn" aria-label="Précédent">‹</div>
+        <div id="nextBtn" class="navbtn" aria-label="Suivant">›</div>
+      </div>
+    </div>
+
+    <!-- Carrousel -->
+    <div class="rail-wrap">
+      <div class="rail" id="rail"></div>
+    </div>
+
+    <div class="foot">Created by <strong>Youssef Gharbi</strong></div>
+  </div>
+
+<script>
+/* ====== Données : 33 profils, photos 1.jpg → 33.jpg ====== */
+const TALENTS = [
+  // 1–10
+  { id:'t1',  name:'Loladornn', roles:['Mode','Lifestyle'], bio:'Looks du jour, inspi tenues & vibes feel-good.', photo:'1.jpg',  followers:'542K', link:'https://www.tiktok.com/@loladornn?lang=fr' },
+  { id:'t2',  name:'Missou', roles:['Beauty','Makeup'], bio:'Tests, hauls & astuces maquillage — ton direct.', photo:'2.jpg',  followers:'1.1M', link:'https://www.tiktok.com/@missou_makeup?lang=fr' },
+  { id:'t3',  name:'Najbfit', roles:['Fitness','Coach'], bio:'Muscu & nutrition avec humour — conseils simples.', photo:'3.jpg',  followers:'632K', link:'https://www.tiktok.com/@najbfit?lang=fr' },
+  { id:'t4',  name:'Sissy MUA', roles:['Fitness','Lifestyle'], bio:'Workouts & recettes healthy — énergie positive.', photo:'4.jpg',  followers:'634K', link:'https://www.tiktok.com/@sissymua?lang=fr' },
+  { id:'t5',  name:'Chloë Gervais', roles:['Beauty','Lifestyle'], bio:'Beauté & daily life — co-animatrice du podcast.',   photo:'5.jpg',  followers:'898K', link:'https://www.tiktok.com/@chloegervais15?lang=fr' },
+  { id:'t6',  name:'Emturian', roles:['Beauty','Clean Beauty'], bio:'Dupes “clean” & décryptage INCI — pédagogie.',      photo:'6.jpg',  followers:'122K', link:'https://www.tiktok.com/@emturian?lang=fr' },
+  { id:'t7',  name:'Tony Bouge', roles:['Travel','Skincare'], bio:'Voyages, food & skincare — bons plans & avis.',      photo:'7.jpg',  followers:'387K', link:'https://www.tiktok.com/@tony_bouge' },
+  { id:'t8',  name:'Kelly Cruz', roles:['DIY','Lifestyle'], bio:'Carreleuse & brico — tutos maison fun.',               photo:'8.jpg',  followers:'2.9M', link:'https://www.tiktok.com/@kelly.cruz.67?lang=fr' },
+  { id:'t9',  name:'Jimmy & Laura Astuces', roles:['Astuces','Maison'], bio:'Hacks du quotidien — astuces utiles qui buzzent.', photo:'9.jpg', followers:'2.5M', link:'https://www.tiktok.com/@jimmy_laura_astuces?lang=fr' },
+  { id:'t10', name:'Karina Vigier', roles:['Mode','50+'], bio:'Style vibrant & seconde main — mode 50+.',              photo:'10.jpg', followers:'502K', link:'https://www.tiktok.com/@karinavigier?lang=en' },
+  // 11–20
+  { id:'t11', name:'Karoline Ro', roles:['Fitness','Lifestyle'], bio:'Fitness & routines bien-être — énergie contagieuse.', photo:'11.jpg', followers:'397K', link:'https://www.instagram.com/karoline.ro/?hl=fr' },
+  { id:'t12', name:'CurlyKams (Kamelia)', roles:['Hair','Food'], bio:'Conseils curly, recettes & lifestyle — ton solaire.', photo:'12.jpg', followers:'767K', link:'https://www.tiktok.com/@curlykams?lang=fr' },
+  { id:'t13', name:'Tieta Irina', roles:['Hair','Natural Care'], bio:'Boucles & soins naturels — tips accessibles.',       photo:'13.jpg', followers:'125K', link:'https://www.tiktok.com/@tietairina' },
+  { id:'t14', name:'Lovyouss', roles:['Lifestyle','Humour'], bio:'Daily vibes, looks & punchlines — communauté engagée.', photo:'14.jpg', followers:'607K', link:'https://www.tiktok.com/@lovyouss?lang=fr' },
+  { id:'t15', name:'Le Monde de Salomé', roles:['Beauty','Hauls'], bio:'Hauls, beauté & vlogs — ambiance cosy.',            photo:'15.jpg', followers:'20K',  link:'https://www.tiktok.com/@lemondedesalome?lang=fr' },
+  { id:'t16', name:'Océane Souvenirs', roles:['Travel','Lifestyle'], bio:'Carnets de voyage & tips — soleil, mer & city-trips.', photo:'16.jpg', followers:'98K', link:'https://www.instagram.com/oceanesouvenirs/' },
+  { id:'t17', name:'Lou Videau', roles:['Vlog','Lifestyle'], bio:'Vlogs, looks & vie à Aix — mood authentique.',           photo:'17.jpg', followers:'132K', link:'https://www.tiktok.com/@louuvideauu?lang=fr' },
+  { id:'t18', name:'My Glam Touch', roles:['Mode','Beauté'], bio:'Hauls, tests & conseils make-up/looks — safe place.',     photo:'18.jpg', followers:'166K', link:'https://www.tiktok.com/@my.glamtouch?lang=fr' },
+  { id:'t19', name:'Mathilde KST', roles:['GRWM','Makeup'], bio:'GRWM & lifestyle — esthétique léchée.',                    photo:'19.jpg', followers:'1.1M', link:'https://www.tiktok.com/@mathildekst?lang=fr' },
+  { id:'t20', name:'Mathilde (m.bcc)', roles:['Vlog','Beauté'], bio:'Vlogs, routines & partenariats — ton posé.',           photo:'20.jpg', followers:'65K',  link:'https://www.tiktok.com/@m.bcc' },
+  /* === 21–33 avec NOMBRES TIKTOK vérifiés (15 août 2025) === */
+  { id:'t21', name:'Théa Abram', roles:['Mode','Lifestyle'], bio:'Looks, vlogs et daily vibes — naturel et frais.', photo:'21.jpg', followers:'165.8K', link:'https://www.tiktok.com/@theaabrm' },
+  { id:'t22', name:'Julie Tagliavacca', roles:['Beauty','GRWM'], bio:'GRWM, make-up et skincare — conseils sans chichi.', photo:'22.jpg', followers:'67.3K', link:'https://www.tiktok.com/@julietagliavaccaoff' },
+  { id:'t23', name:'Novela Norman', roles:['Lifestyle','Humour'], bio:'Moments du quotidien, storytime et bonne humeur.', photo:'23.jpg', followers:'203.6K', link:'https://www.tiktok.com/@novelanorman' },
+  { id:'t24', name:'Yanis Serbout', roles:['Sport','Lifestyle'], bio:'Sport, défis et contenu motivant — esprit positif.', photo:'24.jpg', followers:'70.3K', link:'https://www.tiktok.com/@yanisserbout' },
+  { id:'t25', name:'Huugoch', roles:['Humour','Lifestyle'], bio:'Sketchs, POV et tranches de vie — rythme soutenu.', photo:'25.jpg', followers:'1.3M', link:'https://www.tiktok.com/@huugooch' },
+  { id:'t26', name:'MATOS Beatbox', roles:['Musique','Performance'], bio:'Beatbox en live, routines et battles — énergie !', photo:'26.jpg', followers:'2M', link:'https://www.tiktok.com/@matosbeatbox' },
+  { id:'t27', name:'Clovis Fillion', roles:['Humour','Lifestyle'], bio:'Sketchs du quotidien et vlogs — ton spontané.', photo:'27.jpg', followers:'915.7K', link:'https://www.tiktok.com/@clovis.fillion' },
+  { id:'t28', name:'Dali Dutilleul', roles:['Mode','Humour'], bio:'Looks, trends et humour — contenu feel-good.', photo:'28.jpg', followers:'1M', link:'https://www.tiktok.com/@dalidutilleul' },
+  { id:'t29', name:'Lola Gdrr', roles:['Humour','Lifestyle'], bio:'Storytime, vannes et tranches de vie qui font mouche.', photo:'29.jpg', followers:'218.2K', link:'https://www.tiktok.com/@lolagdrr' },
+  { id:'t30', name:'JEREM LE COACH', roles:['Fitness','Coach'], bio:'Conseils sport & nutrition — routines accessibles.', photo:'30.jpg', followers:'492.9K', link:'https://www.tiktok.com/@jeremlecoach' },
+  { id:'t31', name:'Huco', roles:['Humour','Vlog'], bio:'Skits rapides, trends et vlogs — tempo dynamique.', photo:'31.jpg', followers:'593.8K', link:'https://www.tiktok.com/@huco__' },
+  { id:'t32', name:'Antoine Delp', roles:['Lifestyle','Beauté'], bio:'Vlogs, skincare & make-up — ton good vibes.', photo:'32.jpg', followers:'750K', link:'https://www.tiktok.com/@antoine.delp' },
+  { id:'t33', name:'Guillaume Genou', roles:['Humour','Cinéma'], bio:'Cinéma + humour — punchlines et personnages.', photo:'33.jpg', followers:'892.3K', link:'https://www.tiktok.com/@guillaume_genou' },
+];
+
+/* ====== Réfs DOM ====== */
+const rail = document.getElementById('rail');
+const $name = document.getElementById('name');
+const $bio  = document.getElementById('bio');
+const $heroImg = document.getElementById('heroImg');
+const $btnFollowers = document.getElementById('btnFollowers');
+const $profileLink = document.getElementById('profileLink');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+/* ====== Panneau ====== */
+function setPanel(t){
+  $name.textContent = t.name;
+  $bio.textContent  = t.bio;
+  $btnFollowers.textContent = `👥 ${t.followers} abonnés`;
+  $profileLink.href = t.link || '#';
+  if ($heroImg){ $heroImg.src = t.photo || ''; $heroImg.onerror = () => { $heroImg.setAttribute('aria-broken','1'); $heroImg.removeAttribute('src'); }; }
+}
+
+/* ====== Animation ULTRA fluide ====== */
+let programmatic = 0;
+function easeInOutCubic(x){ return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2; }
+function animateTo(left, duration=220, onDone){
+  programmatic++; rail.classList.add('nosnap');
+  const start = rail.scrollLeft;
+  const max = rail.scrollWidth - rail.clientWidth;
+  const target = Math.max(0, Math.min(max, Math.round(left)));
+  const delta = target - start;
+  const t0 = performance.now();
+  function step(t){
+    const k = Math.min(1, (t - t0) / duration);
+    rail.scrollLeft = start + delta * easeInOutCubic(k);
+    if (k < 1) requestAnimationFrame(step);
+    else { setTimeout(()=>{ programmatic = Math.max(0, programmatic-1); rail.classList.remove('nosnap'); if (onDone) onDone(); }, 6); }
+  }
+  requestAnimationFrame(step);
+}
+function centerEl(el, duration=220, onDone){
+  const left = el.offsetLeft - (rail.clientWidth/2 - el.clientWidth/2);
+  animateTo(left, duration, onDone);
+}
+
+/* ====== Boucle (copie triple) ====== */
+const L = TALENTS.length;
+const POOL = [...TALENTS, ...TALENTS, ...TALENTS];
+const midStart = L, midEnd = 2*L - 1;
+
+const cards = [];
+const midCards = new Array(L);
+
+POOL.forEach((t, pIdx) => {
+  const idx = pIdx % L;
+  const b = document.createElement('button');
+  b.className = 'card'; b.dataset.pool = pIdx; b.dataset.idx = idx;
+
+  const img = document.createElement('img'); img.alt = t.name; img.src = t.photo || '';
+  img.addEventListener('error', function(){ this.setAttribute('aria-broken','1'); this.removeAttribute('src'); });
+
+  const scrim = document.createElement('div'); scrim.className='scrim';
+  const meta  = document.createElement('div'); meta.className='meta';
+  const n = document.createElement('div'); n.className='n'; n.textContent = t.name;
+  const r = document.createElement('div'); r.className='r'; r.textContent = t.roles.join(' • ');
+  meta.appendChild(n); meta.appendChild(r);
+
+  b.appendChild(img); b.appendChild(scrim); b.appendChild(meta);
+  rail.appendChild(b);
+  cards.push(b);
+  if (pIdx >= midStart && pIdx < midStart + L) midCards[idx] = b;
+});
+
+/* ====== Sélection & centrage ====== */
+let logicalIndex = midStart;
+function setActiveEl(el){ cards.forEach(c=>c.classList.remove('active')); if (el) el.classList.add('active'); }
+function currentCanonical(){ const el = cards[logicalIndex]; return el ? (parseInt(el.dataset.idx, 10) || 0) : 0; }
+
+/* Trouve la copie la plus proche pour un talent donné */
+function nearestOfCanonical(idx){
+  const options = [0,1,2].map(k=>{
+    const p = k*L + idx, el = cards[p]; if(!el) return null;
+    const cx = el.offsetLeft + el.clientWidth/2;
+    const center = rail.scrollLeft + rail.clientWidth/2;
+    return { p, el, dist: Math.abs(center - cx) };
+  }).filter(Boolean);
+  options.sort((a,b)=>a.dist-b.dist);
+  return options[0];
+}
+
+function goToPool(pIdx, duration=200){
+  const target = cards[pIdx]; if(!target) return;
+  const canonical = parseInt(target.dataset.idx, 10);
+  setPanel(TALENTS[canonical]);
+  setActiveEl(target);
+  centerEl(target, duration, () => {
+    if (pIdx < midStart || pIdx > midEnd){
+      const midEl = midCards[canonical];
+      if (midEl){
+        rail.scrollLeft = midEl.offsetLeft - (rail.clientWidth/2 - midEl.clientWidth/2);
+        setActiveEl(midEl);
+        logicalIndex = parseInt(midEl.dataset.pool, 10);
+      }
+    } else {
+      logicalIndex = pIdx;
+    }
+  });
+}
+
+function goToCanonical(idx, duration=200){
+  const best = nearestOfCanonical(idx); if (!best) return;
+  goToPool(best.p, duration);
+}
+
+/* Clic carte = vers la copie la plus proche (mouvement court) */
+cards.forEach((btn)=>{
+  btn.addEventListener('click', ()=>{
+    const idx = parseInt(btn.dataset.idx, 10);
+    const best = nearestOfCanonical(idx); if (!best) return;
+    const center = rail.scrollLeft + rail.clientWidth/2;
+    const cx = best.el.offsetLeft + best.el.clientWidth/2;
+    const fast = Math.abs(cx - center) > rail.clientWidth*0.25;
+    goToPool(best.p, fast ? 140 : 200);
+  });
+});
+
+/* Flèches : +1 / -1 depuis la position courante */
+prevBtn.onclick = () => { let p = logicalIndex - 1; if (p < 0) p = 0; goToPool(p, 180); };
+nextBtn.onclick = () => { let p = logicalIndex + 1; if (p >= cards.length) p = cards.length - 1; goToPool(p, 180); };
+
+/* Effets au scroll + rebase discret si on sort de la bande centrale (hors anim) */
+function onScrollUpdate(){
+  const center = rail.scrollLeft + rail.clientWidth/2;
+  let best=-1, bestDist=Infinity;
+  for(let i=0;i<cards.length;i++){
+    const c=cards[i]; const cx=c.offsetLeft + c.clientWidth/2; const d=Math.abs(center - cx);
+    c.classList.toggle('dim', d>180);
+    if (d < bestDist){ bestDist = d; best = i; }
+  }
+  if (programmatic) return;
+  if (best >= 0){
+    const canonical = parseInt(cards[best].dataset.idx, 10);
+    setPanel(TALENTS[canonical]);
+    setActiveEl(cards[best]);
+    logicalIndex = best;
+    if (best < midStart || best > midEnd){
+      const midEl = midCards[canonical];
+      if (midEl){
+        rail.scrollLeft = midEl.offsetLeft - (rail.clientWidth/2 - midEl.clientWidth/2);
+        setActiveEl(midEl);
+        logicalIndex = parseInt(midEl.dataset.pool, 10);
+      }
+    }
+  }
+}
+
+/* Init : panel + centrer la 1re carte de la bande centrale */
+setPanel(TALENTS[0]);
+(function init(){
+  rail.classList.add('nosnap');
+  const el = cards[midStart];
+  if (el){
+    rail.scrollLeft = el.offsetLeft - (rail.clientWidth/2 - el.clientWidth/2);
+    setActiveEl(el);
+    logicalIndex = midStart;
+  }
+  rail.classList.remove('nosnap');
+})();
+
+rail.addEventListener('scroll', ()=> requestAnimationFrame(onScrollUpdate));
+window.addEventListener('resize', ()=> { goToCanonical(currentCanonical(), 0); });
+</script>
+</body>
+</html>
